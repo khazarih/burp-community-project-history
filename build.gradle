@@ -1,0 +1,36 @@
+plugins {
+    id 'java'
+    id 'com.github.johnrengelman.shadow' version '8.1.1'
+}
+
+group = 'burp'
+version = '1.0.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    compileOnly 'net.portswigger.burp.extensions:montoya-api:2025.2'
+    implementation 'org.xerial:sqlite-jdbc:3.45.1.0'
+}
+
+shadowJar {
+    archiveBaseName.set('burp-community-project-history')
+    archiveClassifier.set('all')
+    archiveVersion.set('')
+
+    // Don't include the Montoya API in the fat jar - Burp provides it
+    dependencies {
+        exclude(dependency('net.portswigger.burp.extensions:montoya-api'))
+    }
+}
+
+tasks.named('build') {
+    dependsOn shadowJar
+}
